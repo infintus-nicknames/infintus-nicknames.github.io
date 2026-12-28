@@ -13,6 +13,7 @@
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,600;1,700&display=swap');
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+    [hidden] { display: none !important; }
     body { margin: 0; font-family: "DM Sans", Arial, sans-serif; background: #f1f0eb; color: #222; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; display: block; }
@@ -62,6 +63,31 @@
     .home-contact .section-label { color:#c8bfd1; }
     .home-contact-link { flex:0 0 auto; display:inline-flex; gap:14px; align-items:center; padding:14px 17px; background:#b99bd8; color:#292431; font-size:12px; font-weight:800; }
     .home-contact-link:hover { background:#d2bee8; }
+    .network-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .network-card { padding:30px; background:#e9e4ef; }
+    .network-card h3 { margin:12px 0; font-size:25px; letter-spacing:-1px; }
+    .network-card > p { color:#71687a; font-size:14px; line-height:1.75; }
+    .network-login-button,.network-action-button { min-height:46px; padding:12px 16px; border:0; background:#292431; color:#fff; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .network-login-button:hover:not(:disabled),.network-action-button:hover:not(:disabled) { background:#6f4f99; }
+    .network-login-button:disabled,.network-action-button:disabled { cursor:not-allowed; opacity:.5; }
+    .network-status { min-height:22px; color:#71687a; font-size:13px; line-height:1.6; }
+    .network-status[data-state="error"] { color:#a02f3d; }
+    .network-status[data-state="success"] { color:#33734b; }
+    .network-form { display:grid; gap:14px; margin-top:20px; }
+    .network-form label { display:grid; gap:6px; color:#393141; font-size:13px; font-weight:600; }
+    .network-form input:not([type="checkbox"]),.network-form textarea { width:100%; padding:11px 12px; border:1px solid #c8bfd1; background:#f8f6fa; color:#292431; font:inherit; font-size:14px; }
+    .network-form textarea { min-height:95px; resize:vertical; }
+    .network-consent { display:flex!important; grid-template-columns:18px 1fr; align-items:start; gap:10px!important; font-weight:400!important; line-height:1.6; }
+    .network-consent input { margin-top:3px; }
+    .network-account { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:18px 0; color:#5f5668; font-size:13px; }
+    .network-account .network-action-button { min-height:38px; padding:9px 12px; font-size:12px; }
+    .network-members-list { display:grid; gap:12px; padding:0; margin:20px 0 0; list-style:none; }
+    .network-member { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:13px; padding:13px; background:#f4f1f7; }
+    .network-member-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#d8d0df; }
+    .network-member-name { font-size:14px; font-weight:700; }
+    .network-member-github { margin-left:6px; color:#766a83; font-size:12px; font-weight:400; }
+    .network-member-bio { margin:4px 0 0; color:#71687a; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+    .network-empty { color:#71687a; font-size:13px; line-height:1.6; }
     .home-footer { margin-top: 70px; padding: 25px 0; border-top: 1px solid #c9c7bd; display: flex; justify-content: space-between; color: #85847e; }
     .site-nav-links { display: flex; gap: 25px; font-size: 12px; color: var(--muted); }
     .site-nav-links a:hover { color: var(--fg); }
@@ -126,12 +152,12 @@
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms!important; } }
 
     @media(max-width:700px) {
-      .home-nav,.site-nav{padding:0 22px}.home-nav-note{display:none}.home-nav-links{gap:12px;font-size:10px}.home-main{padding:55px 22px 35px}
+      .home-nav,.site-nav{padding:0 22px}.home-nav-note{display:none}.home-nav-links{gap:12px;font-size:10px}.home-nav-links a:not([href="#network"]){display:none}.home-main{padding:55px 22px 35px}
       .home-hero{grid-template-columns:1fr;gap:35px;min-height:auto}.home-title{margin:28px 0 24px}.home-visual{min-height:290px}
       .home-visual::before{width:260px;height:260px}.home-visual::after{width:185px;height:185px}.home-visual-orb{width:118px;height:118px}
       .home-section{padding:65px 0}.home-section-heading{grid-template-columns:1fr;gap:16px;margin-bottom:28px}
       .directory-item{grid-template-columns:30px 1fr 22px;gap:10px;padding:20px 5px}.directory-item small{display:none}
-      .home-contact{align-items:flex-start;flex-direction:column;padding:27px 22px}.home-footer{gap:15px;flex-wrap:wrap}
+      .home-contact{align-items:flex-start;flex-direction:column;padding:27px 22px}.network-grid{grid-template-columns:1fr}.network-card{padding:23px}.home-footer{gap:15px;flex-wrap:wrap}
       .site-nav-links{gap:12px;font-size:10px}.adr-hero{grid-template-columns:1fr;padding:70px 22px;gap:35px}.adr-hero h1{font-size:76px}.adr-photo{height:310px}
       .adr-about{padding:65px 22px}.adr-about-inner{grid-template-columns:1fr;gap:25px}.adr-details{padding:65px 22px}
       .fun-hero{padding:55px 22px}.fun-intro{grid-template-columns:1fr;gap:15px;padding:45px 0}.fun-content{padding:60px 22px}.fun-bottom{padding:50px 22px;align-items:flex-start;flex-direction:column}
@@ -147,6 +173,7 @@
       <nav class="home-nav-links" aria-label="Navigare principală">
         <a href="#group">Despre</a>
         <a href="#members">Membri</a>
+        <a href="#network">Rețea</a>
         <a href="#contact">Contact</a>
       </nav>
     </header>
@@ -191,6 +218,46 @@
         <div><div class="section-label">03 / RĂMÂI CONECTAT</div><h2>Ne găsești pe TikTok.</h2><p>Urmărește contul grupului pentru noutăți și descoperă profilurile Infintus.</p></div>
         <a class="home-contact-link" href="https://www.tiktok.com/@infintus.nicknames" target="_blank" rel="noopener">TIKTOK @INFINTUS.NICKNAMES <span aria-hidden="true">↗</span></a>
       </section>
+      <section class="home-section" id="network">
+        <div class="home-section-heading">
+          <div><div class="section-label">04 / REȚEAUA INFINTUS</div><h2>Fă parte<br>din rețea.</h2></div>
+          <p>Conectează-te cu GitHub, apoi creează-ți profilul public în rețea. Tu alegi numele și descrierea afișate.</p>
+        </div>
+        <div class="network-grid">
+          <section class="network-card" aria-labelledby="network-access-title">
+            <div class="section-label">CONTUL TĂU</div>
+            <h3 id="network-access-title">Intră în rețea</h3>
+            <p>Autentificarea se face prin GitHub. Nu îți cerem parola GitHub, iar profilul public apare numai după înscrierea și acordul tău.</p>
+            <button class="network-login-button" id="github-login" type="button" disabled>Continuă cu GitHub</button>
+            <p class="network-status" id="network-status" role="status" aria-live="polite">Autentificarea va fi disponibilă după configurarea backendului.</p>
+            <div class="network-account" id="network-account" hidden>
+              <span id="network-account-name"></span>
+              <button class="network-action-button" id="network-logout" type="button">Deconectare</button>
+              <button class="network-action-button" id="network-leave" type="button" hidden>Părăsește rețeaua</button>
+              <span>Deconectarea nu șterge profilul public; folosește „Părăsește rețeaua” pentru a-l elimina.</span>
+            </div>
+            <form class="network-form" id="network-register-form" hidden>
+              <label for="network-display-name">Numele afișat
+                <input id="network-display-name" name="displayName" type="text" minlength="2" maxlength="40" autocomplete="nickname" required>
+              </label>
+              <label for="network-bio">Scurtă descriere
+                <textarea id="network-bio" name="bio" maxlength="160" placeholder="Spune câteva cuvinte despre tine."></textarea>
+              </label>
+              <label class="network-consent" for="network-public-consent">
+                <input id="network-public-consent" name="publicConsent" type="checkbox" required>
+                <span>Sunt de acord ca numele afișat, username-ul GitHub, avatarul și descrierea mea să fie vizibile public în directorul rețelei.</span>
+              </label>
+              <button class="network-action-button" id="network-register-submit" type="submit">Înscrie-mă în rețea</button>
+            </form>
+          </section>
+          <section class="network-card" aria-labelledby="network-members-title">
+            <div class="section-label">MEMBRI ÎNSCRIȘI</div>
+            <h3 id="network-members-title">Comunitatea</h3>
+            <p class="network-empty" id="network-members-empty">Directorul public va apărea după configurarea backendului.</p>
+            <ul class="network-members-list" id="network-members" aria-live="polite"></ul>
+          </section>
+        </div>
+      </section>
       <footer class="home-footer mono">
         <span>© <span id="current-year"></span> INFINTUS NICKNAMES GROUP</span>
         <a href="#home-title">ÎNAPOI SUS ↑</a>
@@ -234,6 +301,7 @@
     <footer class="site-footer mono"><span>INFINTUS NICKNAMES GROUP</span><a href="/" onclick="navigate(event,'/')">← GROUP DIRECTORY</a><span>© INFINTUS</span></footer>
   </section>
 
+  <script src="/network-config.js"></script>
   <script>
     const routes={"/@infintus.adr":"adr","/@infintus.fun":"fun","/@infintus.nicknames":"nick"};
     function render(){
@@ -250,5 +318,6 @@
     document.getElementById("current-year").textContent=new Date().getFullYear();
     render();
   </script>
+  <script src="/network.js"></script>
 </body>
 </html>
