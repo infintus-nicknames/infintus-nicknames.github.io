@@ -25,26 +25,26 @@ class MemoryStatement {
   }
 
   async first() {
-    if (this.query.includes("FROM auth_sessions s")) {
+    if (this.query.includes("FROM google_auth_sessions s")) {
       const [tokenHash, now] = this.values;
       const session = this.db.sessions.get(tokenHash);
       if (!session || session.expires_at <= now) return null;
-      const account = this.db.accounts.get(session.github_id);
+      const account = this.db.accounts.get(session.google_sub);
       return account ? { ...account, tokenHash } : null;
     }
-    if (this.query.includes("FROM network_members WHERE github_id")) {
+    if (this.query.includes("FROM google_network_members WHERE google_sub")) {
       return this.db.members.get(this.values[0]) || null;
     }
     if (this.query.includes("RETURNING joined_at")) {
-      const [githubId, displayName, bio, joinedAt, updatedAt] = this.values;
-      const existing = this.db.members.get(githubId);
+      const [googleSub, displayName, bio, joinedAt, updatedAt] = this.values;
+      const existing = this.db.members.get(googleSub);
       const member = {
         display_name: displayName,
         bio,
         joined_at: existing?.joined_at || joinedAt,
         updated_at: updatedAt,
       };
-      this.db.members.set(githubId, member);
+      this.db.members.set(googleSub, member);
       return { joined_at: member.joined_at };
     }
     return null;
@@ -53,10 +53,11 @@ class MemoryStatement {
   async all() {
     return {
       results: [...this.db.members.entries()]
-        .map(([githubId, member]) => ({
-          ...member,
-          github_username: this.db.accounts.get(githubId).github_username,
-          avatar_url: this.db.accounts.get(githubId).avatar_url,
+        .map(([googleSub, member]) => ({
+          display_name: member.display_name,
+          bio: member.bio,
+          joined_at: member.joined_at,
+          avatar_url: this.db.accounts.get(googleSub).avatar_url,
         }))
         .sort((left, right) => left.joined_at - right.joined_at),
     };
@@ -64,28 +65,28 @@ class MemoryStatement {
 
   async run() {
     const [first, second, third] = this.values;
-    if (this.query.includes("INSERT INTO github_accounts")) {
+    if (this.query.includes("INSERT INTO google_accounts")) {
       this.db.accounts.set(first, {
-        github_id: first,
-        github_username: second,
+        google_sub: first,
+        google_name: second,
         avatar_url: third,
       });
-    } else if (this.query.includes("INSERT INTO auth_sessions")) {
-      this.db.sessions.set(first, { github_id: second, expires_at: third });
-    } else if (this.query.includes("DELETE FROM auth_sessions WHERE expires_at")) {
+    } else if (this.query.includes("INSERT INTO google_auth_sessions")) {
+      this.db.sessions.set(first, { google_sub: second, expires_at: third });
+    } else if (this.query.includes("DELETE FROM google_auth_sessions WHERE expires_at")) {
       for (const [hash, session] of this.db.sessions) {
         if (session.expires_at <= first) this.db.sessions.delete(hash);
       }
-    } else if (this.query.includes("DELETE FROM network_members")) {
+    } else if (this.query.includes("DELETE FROM google_network_members")) {
       this.db.members.delete(first);
-    } else if (this.query.includes("DELETE FROM auth_sessions WHERE token_hash")) {
+    } else if (this.query.includes("DELETE FROM google_auth_sessions WHERE token_hash")) {
       this.db.sessions.delete(first);
-    } else if (this.query.includes("DELETE FROM github_accounts")) {
-      for (const [githubId] of this.db.accounts) {
-        const hasMember = this.db.members.has(githubId);
+    } else if (this.query.includes("DELETE FROM google_accounts")) {
+      for (const [googleSub] of this.db.accounts) {
+        const hasMember = this.db.members.has(googleSub);
         const hasSession = [...this.db.sessions.values()]
-          .some(session => session.github_id === githubId);
-        if (!hasMember && !hasSession) this.db.accounts.delete(githubId);
+          .some(session => session.google_sub === googleSub);
+        if (!hasMember && !hasSession) this.db.accounts.delete(googleSub);
       }
     }
     return { success: true };
@@ -95,37 +96,38 @@ class MemoryStatement {
 function makeEnv() {
   return {
     SITE_ORIGIN: "https://infintus-nicknames.github.io",
-    GITHUB_CALLBACK_URL: "https://infintus-network-api.example.workers.dev/auth/github/callback",
-    GITHUB_CLIENT_ID: "test-client",
-    GITHUB_CLIENT_SECRET: "test-secret",
+    GOOGLE_CALLBACK_URL: "https://infintus-network-api.example.workers.dev/auth/google/callback",
+    GOOGLE_CLIENT_ID: "test-client",
+    GOOGLE_CLIENT_SECRET: "test-secret",
     DB: new MemoryD1(),
   };
 }
 
-test("GitHub OAuth validates state and issues a hashed server-side session", async t => {
+test("Google OAuth validates state and issues a hashed server-side session", async t => {
   const env = makeEnv();
   const originalFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = originalFetch; });
   globalThis.fetch = async url => {
-    if (String(url).includes("login/oauth/access_token")) {
-      return Response.json({ access_token: "github-access-token" });
+    if (String(url).includes("oauth2.googleapis.com/token")) {
+      return Response.json({ access_token: "google-access-token" });
     }
     return Response.json({
-      id: 1234,
-      login: "test-member",
-      avatar_url: "https://avatars.githubusercontent.com/u/1234?v=4",
+      sub: "google-sub-1234",
+      name: "Test Member",
+      picture: "https://lh3.googleusercontent.com/a/test-avatar",
     });
   };
 
-  const login = await worker.fetch(new Request("https://api.example.workers.dev/auth/github"), env);
+  const login = await worker.fetch(new Request("https://api.example.workers.dev/auth/google"), env);
   const authorizationUrl = new URL(login.headers.get("Location"));
   const state = authorizationUrl.searchParams.get("state");
   const cookie = login.headers.get("Set-Cookie").split(";")[0];
-  assert.equal(authorizationUrl.origin, "https://github.com");
-  assert.equal(authorizationUrl.searchParams.get("scope"), "read:user");
+  assert.equal(authorizationUrl.origin, "https://accounts.google.com");
+  assert.equal(authorizationUrl.searchParams.get("scope"), "openid profile");
+  assert.match(login.headers.get("Set-Cookie"), /Secure; HttpOnly; SameSite=Lax/);
 
   const rejected = await worker.fetch(
-    new Request(`https://api.example.workers.dev/auth/github/callback?code=bad&state=wrong`, {
+    new Request(`https://api.example.workers.dev/auth/google/callback?code=bad&state=wrong`, {
       headers: { Cookie: cookie },
     }),
     env,
@@ -134,7 +136,7 @@ test("GitHub OAuth validates state and issues a hashed server-side session", asy
   assert.equal(env.DB.accounts.size, 0);
 
   const callback = await worker.fetch(
-    new Request(`https://api.example.workers.dev/auth/github/callback?code=valid&state=${state}`, {
+    new Request(`https://api.example.workers.dev/auth/google/callback?code=valid&state=${state}`, {
       headers: { Cookie: cookie },
     }),
     env,
@@ -153,7 +155,7 @@ test("GitHub OAuth validates state and issues a hashed server-side session", asy
     env,
   );
   assert.equal(me.status, 200);
-  assert.equal((await me.json()).account.githubUsername, "test-member");
+  assert.equal((await me.json()).account.googleName, "Test Member");
 
   const invalidBody = await worker.fetch(
     new Request("https://api.example.workers.dev/api/register", {
@@ -201,7 +203,7 @@ test("GitHub OAuth validates state and issues a hashed server-side session", asy
     env,
   );
   assert.equal(registration.status, 201);
-  assert.equal((await registration.json()).member.github_username, "test-member");
+  assert.equal((await registration.json()).member.display_name, "Test Member");
 
   const directory = await worker.fetch(
     new Request("https://api.example.workers.dev/api/members", {
@@ -209,7 +211,14 @@ test("GitHub OAuth validates state and issues a hashed server-side session", asy
     }),
     env,
   );
-  assert.equal((await directory.json()).members.length, 1);
+  const directoryData = await directory.json();
+  assert.equal(directoryData.members.length, 1);
+  assert.deepEqual(Object.keys(directoryData.members[0]).sort(), [
+    "avatar_url",
+    "bio",
+    "display_name",
+    "joined_at",
+  ]);
 
   const leave = await worker.fetch(
     new Request("https://api.example.workers.dev/api/membership", {

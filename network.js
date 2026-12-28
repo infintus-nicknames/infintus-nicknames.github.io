@@ -19,7 +19,7 @@
   }
 
   const tokenKey = "infintus_network_session";
-  const loginButton = document.getElementById("github-login");
+  const loginButton = document.getElementById("google-login");
   const status = document.getElementById("network-status");
   const accountPanel = document.getElementById("network-account");
   const accountName = document.getElementById("network-account-name");
@@ -70,10 +70,10 @@
     accountState = { account, member };
     loginButton.hidden = true;
     accountPanel.hidden = false;
-    accountName.textContent = `Conectat ca @${account.githubUsername}`;
+    accountName.textContent = `Conectat cu Google ca ${account.googleName}`;
     registerForm.hidden = false;
     document.getElementById("network-display-name").value =
-      member?.display_name || account.githubUsername;
+      member?.display_name || account.googleName;
     document.getElementById("network-bio").value = member?.bio || "";
     document.getElementById("network-public-consent").checked = Boolean(member);
     registerSubmit.textContent = member ? "Salvează profilul public" : "Înscrie-mă în rețea";
@@ -99,24 +99,20 @@
 
     const avatar = document.createElement("img");
     avatar.className = "network-member-avatar";
-    avatar.src = member.avatar_url;
     avatar.alt = "";
     avatar.loading = "lazy";
     avatar.referrerPolicy = "no-referrer";
-    avatar.addEventListener("error", () => { avatar.hidden = true; }, { once: true });
+    if (member.avatar_url) {
+      avatar.src = member.avatar_url;
+      avatar.addEventListener("error", () => { avatar.hidden = true; }, { once: true });
+    } else {
+      avatar.hidden = true;
+    }
 
     const details = document.createElement("div");
     const name = document.createElement("div");
     name.className = "network-member-name";
     name.textContent = member.display_name;
-
-    const github = document.createElement("a");
-    github.className = "network-member-github";
-    github.href = `https://github.com/${encodeURIComponent(member.github_username)}`;
-    github.target = "_blank";
-    github.rel = "noopener noreferrer";
-    github.textContent = `@${member.github_username}`;
-    name.append(github);
 
     const bio = document.createElement("p");
     bio.className = "network-member-bio";
@@ -163,7 +159,7 @@
 
     loginButton.disabled = false;
     if (authFailed) {
-      setStatus("Autentificarea GitHub nu a reușit. Încearcă din nou.", "error");
+      setStatus("Autentificarea Google nu a reușit. Încearcă din nou.", "error");
     } else if (sessionStorage.getItem(tokenKey)) {
       try {
         const data = await request("/api/me");
@@ -174,12 +170,12 @@
         setStatus(messageForError(error), "error");
       }
     } else {
-      setStatus("Conectează-te cu GitHub pentru a-ți crea profilul în rețea.");
+      setStatus("Conectează-te cu Google pentru a-ți crea profilul în rețea.");
     }
   }
 
   loginButton.addEventListener("click", () => {
-    if (apiBase) window.location.assign(`${apiBase}/auth/github`);
+    if (apiBase) window.location.assign(`${apiBase}/auth/google`);
   });
 
   registerForm.addEventListener("submit", async event => {

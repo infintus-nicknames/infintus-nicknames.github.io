@@ -102,9 +102,9 @@ async function currentSession(request, env) {
   const tokenHash = await sha256(match[1]);
   const now = Math.floor(Date.now() / 1000);
   const session = await env.DB.prepare(
-    `SELECT a.github_id, a.github_username, a.avatar_url
-     FROM auth_sessions s
-     JOIN github_accounts a ON a.github_id = s.github_id
+    `SELECT a.google_sub, a.google_name, a.avatar_url
+     FROM google_auth_sessions s
+     JOIN google_accounts a ON a.google_sub = s.google_sub
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   ).bind(tokenHash, now).first();
 
@@ -112,33 +112,36 @@ async function currentSession(request, env) {
 }
 
 async function removeExpiredData(db, now) {
-  await db.prepare("DELETE FROM auth_sessions WHERE expires_at <= ?").bind(now).run();
+  await db.prepare("DELETE FROM google_auth_sessions WHERE expires_at <= ?").bind(now).run();
   await db.prepare(
-    `DELETE FROM github_accounts
+    `DELETE FROM google_accounts
      WHERE NOT EXISTS (
-       SELECT 1 FROM network_members WHERE network_members.github_id = github_accounts.github_id
+       SELECT 1 FROM google_network_members WHERE google_network_members.google_sub = google_accounts.google_sub
      )
      AND NOT EXISTS (
-       SELECT 1 FROM auth_sessions WHERE auth_sessions.github_id = github_accounts.github_id
+       SELECT 1 FROM google_auth_sessions WHERE google_auth_sessions.google_sub = google_accounts.google_sub
      )`,
   ).run();
 }
 
-async function beginGithubLogin(env) {
+async function beginGoogleLogin(env) {
   const origin = siteOrigin(env);
-  const callback = requireHttpsUrl(env.GITHUB_CALLBACK_URL, "GITHUB_CALLBACK_URL");
-  if (callback.search || callback.hash || callback.pathname !== "/auth/github/callback") {
-    throw new Error("GITHUB_CALLBACK_URL must point to /auth/github/callback");
+  const callback = requireHttpsUrl(env.GOOGLE_CALLBACK_URL, "GOOGLE_CALLBACK_URL");
+  if (callback.search || callback.hash || callback.pathname !== "/auth/google/callback") {
+    throw new Error("GOOGLE_CALLBACK_URL must point to /auth/google/callback");
   }
-  if (!env.GITHUB_CLIENT_ID) throw new Error("GITHUB_CLIENT_ID is not configured");
+  if (!env.GOOGLE_CLIENT_ID) throw new Error("GOOGLE_CLIENT_ID is not configured");
 
   const state = randomToken();
-  const authorizationUrl = new URL("https://github.com/login/oauth/authorize");
-  authorizationUrl.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
+  const authorizationUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authorizationUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
   authorizationUrl.searchParams.set("redirect_uri", callback.href);
-  authorizationUrl.searchParams.set("scope", "read:user");
+  authorizationUrl.searchParams.set("response_type", "code");
+  authorizationUrl.searchParams.set("scope", "openid profile");
   authorizationUrl.searchParams.set("state", state);
-  authorizationUrl.searchParams.set("allow_signup", "true");
+  authorizationUrl.searchParams.set("access_type", "online");
+  authorizationUrl.searchParams.set("include_granted_scopes", "true");
+  authorizationUrl.searchParams.set("prompt", "select_account");
 
   return redirectResponse(authorizationUrl.href, {
     "Set-Cookie": stateCookie(state, 600),
@@ -146,7 +149,14 @@ async function beginGithubLogin(env) {
   });
 }
 
-async function finishGithubLogin(request, env) {
+function googleLoginFailure(origin, clearState) {
+  return redirectResponse(`${origin}/#infintus_auth=failed`, {
+    ...clearState,
+    "Referrer-Policy": "no-referrer",
+  });
+}
+
+async function finishGoogleLogin(request, env) {
   const origin = siteOrigin(env);
   const params = new URL(request.url).searchParams;
   const state = params.get("state");
@@ -154,102 +164,85 @@ async function finishGithubLogin(request, env) {
   const clearState = { "Set-Cookie": stateCookie("", 0) };
 
   if (params.has("error") || !equalSecret(state, savedState)) {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
+    return googleLoginFailure(origin, clearState);
   }
 
   const code = params.get("code");
-  if (!code || !env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
+  if (!code || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return googleLoginFailure(origin, clearState);
   }
 
-  const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      client_id: env.GITHUB_CLIENT_ID,
-      client_secret: env.GITHUB_CLIENT_SECRET,
-      code,
-      redirect_uri: env.GITHUB_CALLBACK_URL,
-    }),
-  });
-  if (!tokenResponse.ok) {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
-  }
-  const tokenData = await tokenResponse.json();
-  if (!tokenData || typeof tokenData !== "object" || typeof tokenData.access_token !== "string") {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
-  }
-
-  const profileResponse = await fetch("https://api.github.com/user", {
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${tokenData.access_token}`,
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-  });
-  if (!profileResponse.ok) {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
-  }
-  const profile = await profileResponse.json();
-  if (!profile || typeof profile !== "object" ||
-      !Number.isSafeInteger(profile.id) || !/^[A-Za-z0-9-]{1,39}$/.test(profile.login) ||
-      typeof profile.avatar_url !== "string") {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
-  }
-  let avatarUrl;
+  let tokenData;
+  let profile;
   try {
-    avatarUrl = new URL(profile.avatar_url);
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: env.GOOGLE_CALLBACK_URL,
+      }),
+    });
+    if (!tokenResponse.ok) return googleLoginFailure(origin, clearState);
+    tokenData = await tokenResponse.json();
+    if (!tokenData || typeof tokenData !== "object" ||
+        typeof tokenData.access_token !== "string") {
+      return googleLoginFailure(origin, clearState);
+    }
+
+    const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    if (!profileResponse.ok) return googleLoginFailure(origin, clearState);
+    profile = await profileResponse.json();
   } catch {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
-  }
-  if (avatarUrl.protocol !== "https:" || avatarUrl.hostname !== "avatars.githubusercontent.com") {
-    return redirectResponse(`${origin}/#infintus_auth=failed`, {
-      ...clearState,
-      "Referrer-Policy": "no-referrer",
-    });
+    return googleLoginFailure(origin, clearState);
   }
 
-  const githubId = String(profile.id);
+  if (!profile || typeof profile !== "object" ||
+      typeof profile.sub !== "string" || !/^[A-Za-z0-9_-]{1,255}$/.test(profile.sub)) {
+    return googleLoginFailure(origin, clearState);
+  }
+  const googleName = typeof profile.name === "string" && profile.name.trim()
+    ? profile.name.trim().slice(0, 100)
+    : "Utilizator Google";
+  let avatarUrl = null;
+  if (typeof profile.picture === "string") {
+    try {
+      const picture = new URL(profile.picture);
+      if (picture.protocol === "https:" &&
+          (picture.hostname === "googleusercontent.com" ||
+            picture.hostname.endsWith(".googleusercontent.com"))) {
+        avatarUrl = picture.href;
+      }
+    } catch {
+      avatarUrl = null;
+    }
+  }
+
+  const googleSub = profile.sub;
   const now = Math.floor(Date.now() / 1000);
   await removeExpiredData(env.DB, now);
   await env.DB.prepare(
-    `INSERT INTO github_accounts (github_id, github_username, avatar_url, updated_at)
+    `INSERT INTO google_accounts (google_sub, google_name, avatar_url, updated_at)
      VALUES (?, ?, ?, ?)
-     ON CONFLICT(github_id) DO UPDATE SET
-       github_username = excluded.github_username,
+     ON CONFLICT(google_sub) DO UPDATE SET
+       google_name = excluded.google_name,
        avatar_url = excluded.avatar_url,
        updated_at = excluded.updated_at`,
-  ).bind(githubId, profile.login, avatarUrl.href, now).run();
+  ).bind(googleSub, googleName, avatarUrl, now).run();
 
   const sessionToken = randomToken();
   const tokenHash = await sha256(sessionToken);
   await env.DB.prepare(
-    "INSERT INTO auth_sessions (token_hash, github_id, expires_at) VALUES (?, ?, ?)",
-  ).bind(tokenHash, githubId, now + SESSION_TTL_SECONDS).run();
+    "INSERT INTO google_auth_sessions (token_hash, google_sub, expires_at) VALUES (?, ?, ?)",
+  ).bind(tokenHash, googleSub, now + SESSION_TTL_SECONDS).run();
 
   return redirectResponse(`${origin}/#infintus_token=${encodeURIComponent(sessionToken)}`, {
     ...clearState,
@@ -277,10 +270,10 @@ async function handleApi(request, env, pathname) {
   if (request.method === "GET" && pathname === "/api/members") {
     const result = await env.DB.prepare(
       `SELECT m.display_name, m.bio, m.joined_at,
-              a.github_username, a.avatar_url
-       FROM network_members m
-       JOIN github_accounts a ON a.github_id = m.github_id
-       ORDER BY m.joined_at ASC, a.github_username ASC`,
+              a.avatar_url
+       FROM google_network_members m
+       JOIN google_accounts a ON a.google_sub = m.google_sub
+       ORDER BY m.joined_at ASC, m.display_name COLLATE NOCASE ASC`,
     ).all();
     return jsonResponse(request, env, { members: result.results || [] });
   }
@@ -290,11 +283,11 @@ async function handleApi(request, env, pathname) {
     if (!session) return unauthorized(request, env);
     const member = await env.DB.prepare(
       `SELECT display_name, bio, joined_at
-       FROM network_members WHERE github_id = ?`,
-    ).bind(session.github_id).first();
+       FROM google_network_members WHERE google_sub = ?`,
+    ).bind(session.google_sub).first();
     return jsonResponse(request, env, {
       account: {
-        githubUsername: session.github_username,
+        googleName: session.google_name,
         avatarUrl: session.avatar_url,
       },
       member: member || null,
@@ -327,20 +320,19 @@ async function handleApi(request, env, pathname) {
 
     const now = Math.floor(Date.now() / 1000);
     const savedMember = await env.DB.prepare(
-      `INSERT INTO network_members (github_id, display_name, bio, joined_at, updated_at)
+      `INSERT INTO google_network_members (google_sub, display_name, bio, joined_at, updated_at)
        VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(github_id) DO UPDATE SET
+       ON CONFLICT(google_sub) DO UPDATE SET
          display_name = excluded.display_name,
          bio = excluded.bio,
          updated_at = excluded.updated_at
        RETURNING joined_at`,
-    ).bind(session.github_id, displayName, bio, now, now).first();
+    ).bind(session.google_sub, displayName, bio, now, now).first();
     return jsonResponse(request, env, {
       member: {
         display_name: displayName,
         bio,
         joined_at: savedMember.joined_at,
-        github_username: session.github_username,
         avatar_url: session.avatar_url,
       },
     }, 201);
@@ -352,8 +344,8 @@ async function handleApi(request, env, pathname) {
     }
     const session = await currentSession(request, env);
     if (!session) return unauthorized(request, env);
-    await env.DB.prepare("DELETE FROM network_members WHERE github_id = ?")
-      .bind(session.github_id).run();
+    await env.DB.prepare("DELETE FROM google_network_members WHERE google_sub = ?")
+      .bind(session.google_sub).run();
     return jsonResponse(request, env, { deleted: true });
   }
 
@@ -363,7 +355,7 @@ async function handleApi(request, env, pathname) {
     }
     const session = await currentSession(request, env);
     if (!session) return unauthorized(request, env);
-    await env.DB.prepare("DELETE FROM auth_sessions WHERE token_hash = ?")
+    await env.DB.prepare("DELETE FROM google_auth_sessions WHERE token_hash = ?")
       .bind(session.tokenHash).run();
     await removeExpiredData(env.DB, Math.floor(Date.now() / 1000));
     return jsonResponse(request, env, { loggedOut: true });
@@ -375,11 +367,11 @@ async function handleApi(request, env, pathname) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === "GET" && url.pathname === "/auth/github") {
-      return beginGithubLogin(env);
+    if (request.method === "GET" && url.pathname === "/auth/google") {
+      return beginGoogleLogin(env);
     }
-    if (request.method === "GET" && url.pathname === "/auth/github/callback") {
-      return finishGithubLogin(request, env);
+    if (request.method === "GET" && url.pathname === "/auth/google/callback") {
+      return finishGoogleLogin(request, env);
     }
     if (url.pathname.startsWith("/api/")) {
       return handleApi(request, env, url.pathname);

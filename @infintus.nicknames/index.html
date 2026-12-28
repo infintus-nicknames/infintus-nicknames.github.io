@@ -85,7 +85,6 @@
     .network-member { display:grid; grid-template-columns:44px 1fr; align-items:center; gap:13px; padding:13px; background:#f4f1f7; }
     .network-member-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; background:#d8d0df; }
     .network-member-name { font-size:14px; font-weight:700; }
-    .network-member-github { margin-left:6px; color:#766a83; font-size:12px; font-weight:400; }
     .network-member-bio { margin:4px 0 0; color:#71687a; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
     .network-empty { color:#71687a; font-size:13px; line-height:1.6; }
     .home-footer { margin-top: 70px; padding: 25px 0; border-top: 1px solid #c9c7bd; display: flex; justify-content: space-between; color: #85847e; }
@@ -221,14 +220,14 @@
       <section class="home-section" id="network">
         <div class="home-section-heading">
           <div><div class="section-label">04 / REȚEAUA INFINTUS</div><h2>Fă parte<br>din rețea.</h2></div>
-          <p>Conectează-te cu GitHub, apoi creează-ți profilul public în rețea. Tu alegi numele și descrierea afișate.</p>
+          <p>Conectează-te cu Google, apoi creează-ți profilul public în rețea. Tu alegi numele și descrierea afișate.</p>
         </div>
         <div class="network-grid">
           <section class="network-card" aria-labelledby="network-access-title">
             <div class="section-label">CONTUL TĂU</div>
             <h3 id="network-access-title">Intră în rețea</h3>
-            <p>Autentificarea se face prin GitHub. Nu îți cerem parola GitHub, iar profilul public apare numai după înscrierea și acordul tău.</p>
-            <button class="network-login-button" id="github-login" type="button" disabled>Continuă cu GitHub</button>
+            <p>Autentificarea se face prin Google. Nu îți cerem parola Google, nu solicităm adresa de email, iar profilul public apare numai după înscrierea și acordul tău.</p>
+            <button class="network-login-button" id="google-login" type="button" disabled>Continuă cu Google</button>
             <p class="network-status" id="network-status" role="status" aria-live="polite">Autentificarea va fi disponibilă după configurarea backendului.</p>
             <div class="network-account" id="network-account" hidden>
               <span id="network-account-name"></span>
@@ -245,7 +244,7 @@
               </label>
               <label class="network-consent" for="network-public-consent">
                 <input id="network-public-consent" name="publicConsent" type="checkbox" required>
-                <span>Sunt de acord ca numele afișat, username-ul GitHub, avatarul și descrierea mea să fie vizibile public în directorul rețelei.</span>
+                <span>Sunt de acord ca numele afișat și descrierea mea să fie vizibile public. Avatarul meu din Google va apărea lângă profil.</span>
               </label>
               <button class="network-action-button" id="network-register-submit" type="submit">Înscrie-mă în rețea</button>
             </form>

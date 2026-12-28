@@ -4,7 +4,7 @@ compatibility_date = "2026-12-28"
 
 [vars]
 SITE_ORIGIN = "https://infintus-nicknames.github.io"
-GITHUB_CALLBACK_URL = "https://infintus-network-api.YOUR_WORKERS_SUBDOMAIN.workers.dev/auth/github/callback"
+GOOGLE_CALLBACK_URL = "https://infintus-network-api.YOUR_WORKERS_SUBDOMAIN.workers.dev/auth/google/callback"
 
 [[d1_databases]]
 binding = "DB"

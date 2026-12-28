@@ -1,12 +1,11 @@
 # Infintus Network API
 
-This Cloudflare Worker provides GitHub OAuth sign-in, a D1-backed session, and
-an optional public member profile. GitHub Pages remains the static frontend.
-OAuth access tokens are used only to fetch the GitHub profile and are never
-stored. Session tokens are random, held in browser `sessionStorage`, and only
-their SHA-256 hashes are stored in D1. Login-only GitHub profile rows are
-deleted after their sessions expire; active public member profiles remain until
-the member chooses to leave the network.
+This Cloudflare Worker provides Google sign-in, D1-backed sessions, and a
+public member directory. GitHub Pages remains the static frontend. OAuth
+access tokens are used only to fetch the Google profile and are never stored.
+The app requests only the `openid` and `profile` scopes; it does not request or
+store email addresses. Session tokens are random, held in browser
+`sessionStorage`, and only their SHA-256 hashes are stored in D1.
 
 ## One-time setup
 
@@ -33,22 +32,24 @@ Run all commands below from the `network/` directory.
    ```
 
 4. Enable a `workers.dev` subdomain in Cloudflare if it is not already enabled.
-   Update `GITHUB_CALLBACK_URL` in `wrangler.toml` to:
+   Update `GOOGLE_CALLBACK_URL` in `wrangler.toml` to:
 
    ```text
-   https://infintus-network-api.YOUR_WORKERS_SUBDOMAIN.workers.dev/auth/github/callback
+   https://infintus-network-api.YOUR_WORKERS_SUBDOMAIN.workers.dev/auth/google/callback
    ```
 
-5. Create a GitHub OAuth App under GitHub **Settings → Developer settings →
-   OAuth Apps**. Set its homepage URL to `https://infintus-nicknames.github.io`
-   and its callback URL to the exact Worker callback URL from step 4.
+5. In Google Cloud Console, create a project, configure the OAuth consent
+   screen, and create an OAuth client ID of type **Web application**. Set its
+   authorized redirect URI to the exact callback URL from step 4. The app
+   homepage is `https://infintus-nicknames.github.io`. Google may restrict
+   sign-in to test users until the consent screen is published.
 
-6. Store the OAuth App credentials as Worker secrets. Never add them to this
-   repository or send them in chat:
+6. Store the OAuth client credentials as Worker secrets. Never add them to
+   this repository or send them in chat:
 
    ```sh
-   npx wrangler secret put GITHUB_CLIENT_ID
-   npx wrangler secret put GITHUB_CLIENT_SECRET
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   npx wrangler secret put GOOGLE_CLIENT_SECRET
    ```
 
 7. Deploy from this directory:
@@ -62,10 +63,16 @@ Run all commands below from the `network/` directory.
    `window.INFINTUS_API_URL` in the repository's `network-config.js`, then
    publish the updated GitHub Pages site.
 
-The public profile form requires the user to confirm that their display name,
-GitHub username, avatar, and short description will appear in the public
-member directory. `DELETE /api/membership` removes that public profile;
+The public profile form requires the user to confirm that their chosen display
+name and short description will be public and that their Google avatar will
+appear with the profile. Google account names and email addresses are not shown
+in the public directory. `DELETE /api/membership` removes a public profile;
 `POST /api/logout` revokes the current browser session.
+
+The Google tables have separate names from the earlier GitHub prototype. If
+that older schema was already applied, its tables remain unused and are not
+automatically deleted; review and remove any old data separately if it is no
+longer needed.
 
 ## Tests
 
