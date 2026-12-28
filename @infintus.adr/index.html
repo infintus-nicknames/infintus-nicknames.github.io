@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111">
+  <meta name="theme-color" content="#292431">
+  <meta name="description" content="Descoperă Infintus Nicknames Group și identitățile online Infintus Adr, Infintus Fun și Infintus Nicknames.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Infintus Nicknames Group">
+  <meta property="og:description" content="Nume diferite. O comunitate. Explorează paginile și profilurile grupului Infintus.">
   <title>Infintus Nicknames Group</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,600;1,700&display=swap');
@@ -19,21 +23,46 @@
     .home-logo, .site-brand { font-size: 15px; font-weight: 800; letter-spacing: -1px; }
     .home-logo span, .site-brand span { font-weight: 400; color: #85847e; }
     .home-nav-note { color: #85847e; }
-    .home-main { max-width: 1160px; margin: auto; padding: 100px 6% 50px; }
+    .home-nav-links { display:flex; align-items:center; gap:25px; color:#696961; font-size:12px; }
+    .home-nav-links a:hover { color:#6f4f99; }
+    .home-main { max-width: 1320px; margin: auto; padding: 78px 6% 50px; }
     .eyebrow { color: #777; }
-    .home-title { font-size: clamp(60px, 11vw, 125px); letter-spacing: -.09em; line-height: .87; margin: 45px 0 30px; }
-    .home-title em { font-family: "Playfair Display", serif; font-weight: 600; }
-    .home-intro { max-width: 470px; font-size: 15px; line-height: 1.8; color: #696961; }
-    .home-status { display: inline-block; margin-top: 30px; padding: 9px 12px; border: 1px solid #ccc9bd; color: #777; }
-    .directory { margin-top: 100px; border-top: 1px solid #c9c7bd; }
-    .directory-head { display: flex; justify-content: space-between; padding: 18px 0; color: #888; }
-    .directory-item { display: grid; grid-template-columns: 65px 1fr 180px 30px; align-items: center; gap: 15px; padding: 27px 5px; border-bottom: 1px solid #c9c7bd; transition: .2s; }
-    .directory-item:hover { padding-left: 18px; background: #e8e6de; }
+    .home-hero { display:grid; grid-template-columns:1.15fr .85fr; gap:55px; align-items:center; min-height:490px; }
+    .home-title { font-size: clamp(64px, 10vw, 126px); letter-spacing: -.09em; line-height: .87; margin: 32px 0 26px; }
+    .home-title em { font-family: "Playfair Display", serif; font-weight: 600; color:#9474b9; }
+    .home-intro { max-width: 510px; font-size: 16px; line-height: 1.8; color: #696961; }
+    .home-hero-actions { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin-top:32px; }
+    .home-primary-link { background:#292431; color:#fff; padding:15px 19px; font-size:12px; font-weight:700; transition:background .2s,transform .2s; }
+    .home-primary-link:hover { background:#6f4f99; transform:translateY(-2px); }
+    .home-visual { position:relative; min-height:390px; overflow:hidden; background:#e9e4ef; display:grid; place-items:center; }
+    .home-visual::before,.home-visual::after { content:""; position:absolute; border:1px solid rgba(111,79,153,.22); border-radius:50%; }
+    .home-visual::before { width:330px; height:330px; }
+    .home-visual::after { width:240px; height:240px; }
+    .home-visual-orb { position:absolute; width:150px; height:150px; border-radius:50%; background:linear-gradient(145deg,#b99bd8,#76519e); box-shadow:0 25px 60px rgba(89,61,122,.24); }
+    .home-visual-tag { position:absolute; z-index:1; padding:12px 15px; background:#f4f1f7; border:1px solid #d8d0df; font-size:12px; font-weight:700; box-shadow:0 12px 30px rgba(41,36,49,.08); }
+    .home-visual-tag.one { top:22%; left:10%; }
+    .home-visual-tag.two { top:31%; right:8%; }
+    .home-visual-tag.three { bottom:19%; left:22%; }
+    .home-visual-note { position:absolute; z-index:1; right:20px; bottom:17px; color:#82788d; }
+    .home-section { padding:88px 0; border-top:1px solid #d5d3ca; }
+    .home-section-heading { display:grid; grid-template-columns:.75fr 1.25fr; gap:50px; align-items:start; margin-bottom:38px; }
+    .home-section-heading h2 { font-size:clamp(34px,5vw,62px); letter-spacing:-.07em; line-height:.98; margin:0; }
+    .home-section-heading p { max-width:510px; margin:5px 0 0; color:#696961; font-size:15px; line-height:1.9; }
+    .directory { scroll-margin-top:30px; }
+    .directory-head { display: flex; justify-content: space-between; padding: 18px 0; color: #888; border-top:1px solid #c9c7bd; }
+    .directory-item { display: grid; grid-template-columns: 55px 1fr 170px 30px; align-items: center; gap: 15px; padding: 24px 12px; border-bottom: 1px solid #c9c7bd; transition: .2s; }
+    .directory-item:hover { padding-left: 22px; background: #e8e6de; }
     .directory-item .num { font-family: "DM Mono"; font-size: 11px; color: #888; }
-    .directory-item strong { font-size: clamp(22px, 4vw, 36px); letter-spacing: -1.5px; }
+    .directory-item strong { font-size: clamp(22px, 4vw, 32px); letter-spacing: -1.5px; }
     .directory-item small { font-family: "DM Mono"; font-size: 10px; color: #85847e; }
     .directory-item .arrow { text-align: right; font-size: 23px; }
-    .home-footer { margin-top: 80px; padding: 25px 0; border-top: 1px solid #c9c7bd; display: flex; justify-content: space-between; color: #85847e; }
+    .home-contact { scroll-margin-top:30px; display:flex; justify-content:space-between; align-items:center; gap:35px; padding:35px; background:#292431; color:#f4f1f7; }
+    .home-contact h2 { margin:12px 0 8px; font-size:clamp(28px,4vw,44px); letter-spacing:-.06em; }
+    .home-contact p { max-width:480px; margin:0; color:#c8bfd1; font-size:14px; line-height:1.7; }
+    .home-contact .section-label { color:#c8bfd1; }
+    .home-contact-link { flex:0 0 auto; display:inline-flex; gap:14px; align-items:center; padding:14px 17px; background:#b99bd8; color:#292431; font-size:12px; font-weight:800; }
+    .home-contact-link:hover { background:#d2bee8; }
+    .home-footer { margin-top: 70px; padding: 25px 0; border-top: 1px solid #c9c7bd; display: flex; justify-content: space-between; color: #85847e; }
     .site-nav-links { display: flex; gap: 25px; font-size: 12px; color: var(--muted); }
     .site-nav-links a:hover { color: var(--fg); }
     .site-footer { padding: 27px 6%; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; color: var(--muted); }
@@ -93,10 +122,16 @@
     .member-row .num { font-family:"DM Mono"; font-size:11px; color:var(--muted); }
     .member-row strong { font-size:20px; }
     .member-row small { color:var(--muted); font-family:"DM Mono"; font-size:10px; }
+    :focus-visible { outline:3px solid #9474b9; outline-offset:4px; }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { transition-duration:.01ms!important; } }
 
     @media(max-width:700px) {
-      .home-nav,.site-nav{padding:0 22px}.home-nav-note{display:none}.home-main{padding:75px 22px 35px}.directory{margin-top:70px}
-      .directory-item{grid-template-columns:35px 1fr 25px}.directory-item small{display:none}.home-footer{gap:15px;flex-wrap:wrap}
+      .home-nav,.site-nav{padding:0 22px}.home-nav-note{display:none}.home-nav-links{gap:12px;font-size:10px}.home-main{padding:55px 22px 35px}
+      .home-hero{grid-template-columns:1fr;gap:35px;min-height:auto}.home-title{margin:28px 0 24px}.home-visual{min-height:290px}
+      .home-visual::before{width:260px;height:260px}.home-visual::after{width:185px;height:185px}.home-visual-orb{width:118px;height:118px}
+      .home-section{padding:65px 0}.home-section-heading{grid-template-columns:1fr;gap:16px;margin-bottom:28px}
+      .directory-item{grid-template-columns:30px 1fr 22px;gap:10px;padding:20px 5px}.directory-item small{display:none}
+      .home-contact{align-items:flex-start;flex-direction:column;padding:27px 22px}.home-footer{gap:15px;flex-wrap:wrap}
       .site-nav-links{gap:12px;font-size:10px}.adr-hero{grid-template-columns:1fr;padding:70px 22px;gap:35px}.adr-hero h1{font-size:76px}.adr-photo{height:310px}
       .adr-about{padding:65px 22px}.adr-about-inner{grid-template-columns:1fr;gap:25px}.adr-details{padding:65px 22px}
       .fun-hero{padding:55px 22px}.fun-intro{grid-template-columns:1fr;gap:15px;padding:45px 0}.fun-content{padding:60px 22px}.fun-bottom{padding:50px 22px;align-items:flex-start;flex-direction:column}
@@ -109,20 +144,58 @@
   <section id="home">
     <header class="home-nav">
       <a class="home-logo" href="/" onclick="navigate(event,'/')">INFINTUS <span>/ NICKNAMES GROUP</span></a>
-      <span class="home-nav-note mono">Official group directory</span>
+      <nav class="home-nav-links" aria-label="Navigare principală">
+        <a href="#group">Despre</a>
+        <a href="#members">Membri</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </header>
     <main class="home-main">
-      <div class="eyebrow mono">AN INDEPENDENT ONLINE GROUP</div>
-      <h1 class="home-title">Different<br><em>people.</em><br>Different names.</h1>
-      <p class="home-intro">Infintus Nicknames Group reunește identități online diferite, fiecare cu propriul stil și propria prezență digitală.</p>
-      <span class="home-status mono">GROUP WEBSITE · UNDER CONSTRUCTION</span>
-      <div class="directory">
-        <div class="directory-head mono"><span>GROUP DIRECTORY</span><span>03 ACCOUNTS</span></div>
-        <a class="directory-item" href="/@infintus.adr" onclick="navigate(event,'/@infintus.adr')"><span class="num">01</span><strong>Infintus Adr</strong><small>PERSONAL WEBSITE</small><span class="arrow">↗</span></a>
-        <a class="directory-item" href="/@infintus.fun" onclick="navigate(event,'/@infintus.fun')"><span class="num">02</span><strong>Infintus Fun</strong><small>CREATOR WEBSITE</small><span class="arrow">↗</span></a>
-        <a class="directory-item" href="/@infintus.nicknames" onclick="navigate(event,'/@infintus.nicknames')"><span class="num">03</span><strong>Infintus Nicknames</strong><small>GROUP INFORMATION</small><span class="arrow">↗</span></a>
-      </div>
-      <footer class="home-footer mono"><span>© INFINTUS NICKNAMES GROUP</span><span>INDEPENDENT ONLINE GROUP</span></footer>
+      <section class="home-hero" aria-labelledby="home-title">
+        <div>
+          <div class="eyebrow mono">O COMUNITATE ONLINE INDEPENDENTĂ</div>
+          <h1 class="home-title" id="home-title">Nume diferite.<br><em>O comunitate.</em></h1>
+          <p class="home-intro">Infintus Nicknames Group reunește identități online diferite, fiecare cu propriul stil și propria prezență digitală. Descoperă conturile și paginile grupului.</p>
+          <div class="home-hero-actions">
+            <a class="home-primary-link" href="#members">DESCOPERĂ MEMBRII ↓</a>
+            <span class="section-label">3 IDENTITĂȚI ONLINE</span>
+          </div>
+        </div>
+        <div class="home-visual" aria-label="Ilustrație abstractă cu trei identități ale grupului">
+          <span class="home-visual-orb"></span>
+          <span class="home-visual-tag one">Infintus Adr</span>
+          <span class="home-visual-tag two">Infintus Fun</span>
+          <span class="home-visual-tag three">Nicknames Group</span>
+          <span class="home-visual-note mono">IDENTITĂȚI · STILURI · CONEXIUNI</span>
+        </div>
+      </section>
+      <section class="home-section" id="group">
+        <div class="home-section-heading">
+          <div><div class="section-label">01 / DESPRE GRUP</div><h2>Un spațiu comun.<br>Stiluri personale.</h2></div>
+          <p>Infintus Nicknames Group adună mai multe identități online sub un nume comun. Fiecare cont își păstrează propria personalitate, iar acest site oferă un punct de pornire pentru a le explora pe toate.</p>
+        </div>
+      </section>
+      <section class="home-section" id="members">
+        <div class="home-section-heading">
+          <div><div class="section-label">02 / DIRECTORUL GRUPULUI</div><h2>Cunoaște<br>identitățile.</h2></div>
+          <p>Explorează paginile dedicate sau vizitează profilurile sociale oficiale.</p>
+        </div>
+        <div class="directory">
+          <div class="directory-head mono"><span>PAGINILE GRUPULUI</span><span>03 CONTURI</span></div>
+          <a class="directory-item" href="/@infintus.adr" onclick="navigate(event,'/@infintus.adr')"><span class="num">01</span><strong>Infintus Adr</strong><small>PERSONAL</small><span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="directory-item" href="/@infintus.fun" onclick="navigate(event,'/@infintus.fun')"><span class="num">02</span><strong>Infintus Fun</strong><small>DIVERTISMENT</small><span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="directory-item" href="/@infintus.nicknames" onclick="navigate(event,'/@infintus.nicknames')"><span class="num">03</span><strong>Infintus Nicknames</strong><small>GRUP</small><span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+      <section class="home-contact" id="contact">
+        <div><div class="section-label">03 / RĂMÂI CONECTAT</div><h2>Ne găsești pe TikTok.</h2><p>Urmărește contul grupului pentru noutăți și descoperă profilurile Infintus.</p></div>
+        <a class="home-contact-link" href="https://www.tiktok.com/@infintus.nicknames" target="_blank" rel="noopener">TIKTOK @INFINTUS.NICKNAMES <span aria-hidden="true">↗</span></a>
+      </section>
+      <footer class="home-footer mono">
+        <span>© <span id="current-year"></span> INFINTUS NICKNAMES GROUP</span>
+        <a href="#home-title">ÎNAPOI SUS ↑</a>
+        <span>INDEPENDENT ONLINE GROUP</span>
+      </footer>
     </main>
   </section>
 
@@ -174,6 +247,7 @@
     }
     function navigate(event,path){event.preventDefault();history.pushState({}, "", path);render();window.scrollTo(0,0);}
     window.addEventListener("popstate",render);
+    document.getElementById("current-year").textContent=new Date().getFullYear();
     render();
   </script>
 </body>
