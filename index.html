@@ -21,6 +21,7 @@
     .profile { display: none; min-height: 100vh; }
     #home { min-height: 100vh; background: #f1f0eb; }
     .home-nav, .site-nav { height: 72px; padding: 0 6%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line, #d5d3ca); }
+    .home-nav { position: sticky; top: 0; z-index: 20; background: rgba(241,240,235,.94); backdrop-filter: blur(14px); }
     .home-logo, .site-brand { font-size: 15px; font-weight: 800; letter-spacing: -1px; }
     .home-logo span, .site-brand span { font-weight: 400; color: #85847e; }
     .home-nav-note { color: #85847e; }
@@ -45,6 +46,13 @@
     .home-visual-tag.two { top:31%; right:8%; }
     .home-visual-tag.three { bottom:19%; left:22%; }
     .home-visual-note { position:absolute; z-index:1; right:20px; bottom:17px; color:#82788d; }
+    .home-pulse { display:grid; grid-template-columns:repeat(3,1fr); margin-top:18px; border:1px solid #d5d3ca; }
+    .home-pulse-item { display:flex; align-items:center; gap:12px; min-height:68px; padding:14px 18px; border-right:1px solid #d5d3ca; transition:background .2s,color .2s; }
+    .home-pulse-item:last-child { border-right:0; }
+    .home-pulse-item:hover { background:#292431; color:#f4f1f7; }
+    .home-pulse-item strong { font-size:20px; letter-spacing:-1px; }
+    .home-pulse-item span:last-child { margin-left:auto; color:#9474b9; font-size:18px; }
+    .home-pulse-item:hover span:last-child { color:#d2bee8; }
     .home-section { padding:88px 0; border-top:1px solid #d5d3ca; }
     .home-section-heading { display:grid; grid-template-columns:.75fr 1.25fr; gap:50px; align-items:start; margin-bottom:38px; }
     .home-section-heading h2 { font-size:clamp(34px,5vw,62px); letter-spacing:-.07em; line-height:.98; margin:0; }
@@ -155,6 +163,7 @@
       .home-hero{grid-template-columns:1fr;gap:35px;min-height:auto}.home-title{margin:28px 0 24px}.home-visual{min-height:290px}
       .home-visual::before{width:260px;height:260px}.home-visual::after{width:185px;height:185px}.home-visual-orb{width:118px;height:118px}
       .home-section{padding:65px 0}.home-section-heading{grid-template-columns:1fr;gap:16px;margin-bottom:28px}
+      .home-pulse{grid-template-columns:1fr}.home-pulse-item{border-right:0;border-bottom:1px solid #d5d3ca}.home-pulse-item:last-child{border-bottom:0}
       .directory-item{grid-template-columns:30px 1fr 22px;gap:10px;padding:20px 5px}.directory-item small{display:none}
       .home-contact{align-items:flex-start;flex-direction:column;padding:27px 22px}.network-grid{grid-template-columns:1fr}.network-card{padding:23px}.home-footer{gap:15px;flex-wrap:wrap}
       .site-nav-links{gap:12px;font-size:10px}.adr-hero{grid-template-columns:1fr;padding:70px 22px;gap:35px}.adr-hero h1{font-size:76px}.adr-photo{height:310px}
@@ -195,6 +204,17 @@
           <span class="home-visual-note mono">IDENTITĂȚI · STILURI · CONEXIUNI</span>
         </div>
       </section>
+      <nav class="home-pulse" aria-label="Identitățile grupului">
+        <a class="home-pulse-item" href="/@infintus.adr" onclick="navigate(event,'/@infintus.adr')">
+          <strong>Adr</strong><span class="mono">Personal</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="home-pulse-item" href="/@infintus.fun" onclick="navigate(event,'/@infintus.fun')">
+          <strong>Fun</strong><span class="mono">Entertainment</span><span aria-hidden="true">↗</span>
+        </a>
+        <a class="home-pulse-item" href="/@infintus.nicknames" onclick="navigate(event,'/@infintus.nicknames')">
+          <strong>Nicknames</strong><span class="mono">Group</span><span aria-hidden="true">↗</span>
+        </a>
+      </nav>
       <section class="home-section" id="group">
         <div class="home-section-heading">
           <div><div class="section-label">01 / DESPRE GRUP</div><h2>Un spațiu comun.<br>Stiluri personale.</h2></div>
